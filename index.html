@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda da Santa Ceia 2027</title>
+<meta name="claude:search" content="Agenda das Santas Ceias de 2027 das casas de oração de São Bernardo do Campo e Diadema. Cada ancião escolhe o próprio nome e vê só os seus atendimentos, com lembrete da semana e cores para atendimentos já realizados, de hoje e futuros. Também mostra a agenda geral com busca e o atalho para o Google Agenda.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: coluna única de leitura, lembrete no topo, cartões de data com faixa de cor por situação */
+:root{
+  --ink:#16222e; --muted:#5b6876; --paper:#eef1f5; --card:#ffffff; --line:#d5dbe3;
+  --accent:#1c4f8f; --accent-soft:#e3edf9;
+  --today:#b3400a; --today-soft:#fde9dc;
+  --week:#8a6100; --week-soft:#fff2cc;
+  --done:#6d7782; --done-soft:#e6e9ed;
+  --warn:#9b1c1c;
+  --font-display:"Merriweather",Georgia,serif; --font-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e8edf3; --muted:#9aa7b5; --paper:#10171f; --card:#18212b; --line:#2b3947;
+  --accent:#7fb2f0; --accent-soft:#1b2c42;
+  --today:#ff9a62; --today-soft:#3a2214;
+  --week:#f0c75a; --week-soft:#352b0e;
+  --done:#8a95a1; --done-soft:#222c36;
+  --warn:#ff8a8a; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ink:#e8edf3; --muted:#9aa7b5; --paper:#10171f; --card:#18212b; --line:#2b3947;
+  --accent:#7fb2f0; --accent-soft:#1b2c42;
+  --today:#ff9a62; --today-soft:#3a2214;
+  --week:#f0c75a; --week-soft:#352b0e;
+  --done:#8a95a1; --done-soft:#222c36;
+  --warn:#ff8a8a; color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.top{display:flex;flex-direction:column;gap:4px}
+header.top .adm{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+header.top h1{font-size:1.7rem;line-height:1.15}
+
+.picker{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.picker label{font-weight:700}
+.picker select{width:100%;min-height:52px;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--card);font-size:1.05rem}
+
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line)}
+.tab{flex:1;min-height:48px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;font-weight:700;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+.banner{border-radius:14px;padding:16px 16px 16px 18px;border-left:10px solid var(--accent);background:var(--accent-soft);display:flex;flex-direction:column;gap:6px}
+.banner .kicker{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.banner h2{font-size:1.25rem;line-height:1.25}
+.banner ul{margin:2px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.banner.b-today{background:var(--today-soft);border-left-color:var(--today)}
+.banner.b-today .kicker{color:var(--today)}
+.banner.b-week{background:var(--week-soft);border-left-color:var(--week)}
+.banner.b-week .kicker{color:var(--week)}
+.banner.b-future .kicker{color:var(--accent)}
+.banner.b-done{background:var(--done-soft);border-left-color:var(--done)}
+.banner.b-done .kicker{color:var(--done)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-family:var(--font-display);font-size:1.5rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.l-today{background:var(--today)}.l-week{background:var(--week)}.l-future{background:var(--accent)}.l-done{background:var(--done)}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{color:#0b1520}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{color:#0b1520}}
+
+.month{font-size:.95rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:grid;grid-template-columns:72px 1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--accent);border-radius:12px;padding:12px 14px 12px 12px}
+.date{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);padding:6px 0;min-width:0}
+.date .dn{font-family:var(--font-display);font-weight:900;font-size:1.7rem;line-height:1;font-variant-numeric:tabular-nums}
+.date .mn{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.date .wd{font-size:.75rem;color:var(--muted)}
+.info{display:flex;flex-direction:column;gap:3px;min-width:0}
+.info .hora{font-weight:700;font-variant-numeric:tabular-nums}
+.info .casa{font-family:var(--font-display);font-weight:700;font-size:1.05rem;line-height:1.25;overflow-wrap:anywhere}
+.info .sub{color:var(--muted);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+.tag{font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.tag.geral{background:var(--ink);color:var(--paper)}
+.tag.aviso{background:#fde2e2;color:var(--warn)}
+:root[data-theme="dark"] .tag.aviso{background:#3b1717}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.aviso{background:#3b1717}}
+.cal{font-size:.9rem;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.aviso-txt{font-size:.88rem;color:var(--warn)}
+
+.card.s-today{border-left-color:var(--today)}
+.card.s-today .date{background:var(--today-soft);color:var(--today)}
+.card.s-today .tag.st{background:var(--today);color:#fff}
+:root[data-theme="dark"] .card.s-today .tag.st{color:#1c0d03}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .card.s-today .tag.st{color:#1c0d03}}
+.card.s-week{border-left-color:var(--week)}
+.card.s-week .date{background:var(--week-soft);color:var(--week)}
+.card.s-week .tag.st{background:var(--week-soft);color:var(--week)}
+.card.s-future .tag.st{background:var(--accent-soft);color:var(--accent)}
+.card.s-done{border-left-color:var(--done);background:var(--done-soft)}
+.card.s-done .date{background:transparent;color:var(--done);border:1px solid var(--line)}
+.card.s-done .casa{color:var(--done)}
+.card.s-done .tag.st{background:var(--card);color:var(--done)}
+.card.mine{box-shadow:0 0 0 2px var(--accent)}
+
+.search{display:flex;flex-direction:column;gap:8px}
+.search input,.search select{width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.search input:focus{border-color:var(--accent)}
+.empty{padding:22px 14px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.sec-title{font-size:1.15rem;margin-top:8px}
+.sec-note{color:var(--muted);font-size:.92rem;margin:0}
+.who{font-size:.95rem}
+footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:380px){.card{grid-template-columns:60px 1fr;gap:10px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="adm" id="adm"></div>
+    <h1 id="titulo"></h1>
+  </header>
+
+  <section class="picker">
+    <label for="quem">Ancião:</label>
+    <select id="quem"></select>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-min" aria-selected="true" aria-controls="p-min">Minha agenda</button>
+    <button class="tab" role="tab" id="tab-ger" aria-selected="false" aria-controls="p-ger">Agenda geral</button>
+  </div>
+
+  <main>
+    <section id="p-min" role="tabpanel" aria-labelledby="tab-min" style="display:flex;flex-direction:column;gap:16px">
+      <div id="banner"></div>
+      <div class="stats" id="stats"></div>
+      <div class="legend" aria-label="Legenda de cores">
+        <span><i class="l-today"></i>Hoje</span>
+        <span><i class="l-week"></i>Esta semana</span>
+        <span><i class="l-future"></i>Mais adiante</span>
+        <span><i class="l-done"></i>Realizado</span>
+      </div>
+      <div class="chips" id="filtro">
+        <button class="chip" data-f="todos" aria-pressed="true">Todos</button>
+        <button class="chip" data-f="prox" aria-pressed="false">Próximos</button>
+        <button class="chip" data-f="feitos" aria-pressed="false">Realizados</button>
+      </div>
+      <div id="minhaLista"></div>
+    </section>
+
+    <section id="p-ger" role="tabpanel" aria-labelledby="tab-ger" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="search">
+        <input id="busca" type="search" placeholder="Buscar casa de oração ou ancião" aria-label="Buscar casa de oração ou ancião" autocomplete="off">
+        <select id="mes" aria-label="Filtrar por mês"></select>
+      </div>
+      <div id="geralLista"></div>
+    </section>
+  </main>
+
+  <footer id="rodape"></footer>
+</div>
+
+<script>
+/* ===== DADOS (gerados a partir do PDF da Santa Ceia; para atualizar, troque só este bloco) ===== */
+const DADOS = {"meta":{"titulo":"Santa Ceia 2027","adm":"Administração São Bernardo do Campo e Diadema","versao":"V2","atualizado":"11/12/2026 às 13h20"},"eventos":[{"id":"c1-2027-02-20","tipo":"ceia","seq":1,"casa":"PIRAPORINHA","local":"","quem":"José Osmar Ferreira da Silva","d":"2027-02-20","horas":["18:00"],"aviso":""},{"id":"c1-2027-02-21","tipo":"ceia","seq":1,"casa":"PIRAPORINHA","local":"","quem":"José Osmar Ferreira da Silva","d":"2027-02-21","horas":["17:00"],"aviso":""},{"id":"c2-2027-02-20","tipo":"ceia","seq":2,"casa":"SÃO BERNARDO DO CAMPO","local":"","quem":"Luiz Carlos Euclydes","d":"2027-02-20","horas":["18:00"],"aviso":""},{"id":"c2-2027-02-21","tipo":"ceia","seq":2,"casa":"SÃO BERNARDO DO CAMPO","local":"","quem":"Luiz Carlos Euclydes","d":"2027-02-21","horas":["17:00"],"aviso":""},{"id":"c3-2027-02-20","tipo":"ceia","seq":3,"casa":"JD. TRANSILVÂNIA","local":"","quem":"Josué Borges","d":"2027-02-20","horas":["18:00"],"aviso":""},{"id":"c3-2027-02-21","tipo":"ceia","seq":3,"casa":"JD. TRANSILVÂNIA","local":"","quem":"Josué Borges","d":"2027-02-21","horas":["17:00"],"aviso":""},{"id":"c4-2027-02-20","tipo":"ceia","seq":4,"casa":"RUDGE RAMOS","local":"","quem":"Esiquiel Secato","d":"2027-02-20","horas":["18:00"],"aviso":""},{"id":"c4-2027-02-21","tipo":"ceia","seq":4,"casa":"RUDGE RAMOS","local":"","quem":"Esiquiel Secato","d":"2027-02-21","horas":["17:00"],"aviso":""},{"id":"c5-2027-02-27","tipo":"ceia","seq":5,"casa":"JD. DO LAGO","local":"","quem":"Adalberto Chagas Marques","d":"2027-02-27","horas":["18:00"],"aviso":""},{"id":"c5-2027-02-28","tipo":"ceia","seq":5,"casa":"JD. DO LAGO","local":"","quem":"Adalberto Chagas Marques","d":"2027-02-28","horas":["17:00"],"aviso":""},{"id":"c6-2027-02-27","tipo":"ceia","seq":6,"casa":"TERRA NOVA II","local":"","quem":"Renivaldo Fernandes da Silva","d":"2027-02-27","horas":["18:00"],"aviso":""},{"id":"c6-2027-02-28","tipo":"ceia","seq":6,"casa":"TERRA NOVA II","local":"","quem":"Renivaldo Fernandes da Silva","d":"2027-02-28","horas":["17:00"],"aviso":""},{"id":"c7-2027-02-28","tipo":"ceia","seq":7,"casa":"RIO ACIMA","local":"","quem":"Carlos Florindo","d":"2027-02-28","horas":["17:00"],"aviso":""},{"id":"c8-2027-02-28","tipo":"ceia","seq":8,"casa":"VL. BAETA NEVES","local":"","quem":"Luiz Antônio Carneiro","d":"2027-02-28","horas":["17:00"],"aviso":""},{"id":"c9-2027-03-06","tipo":"ceia","seq":9,"casa":"JD. CALUX","local":"JD. GAGLIARDI","quem":"Jonatas Farias Santos","d":"2027-03-06","horas":["18:00"],"aviso":""},{"id":"c10-2027-03-06","tipo":"ceia","seq":10,"casa":"JD. DOS EUCALIPTOS","local":"","quem":"Newton Cesar de Oliveira","d":"2027-03-06","horas":["18:00"],"aviso":""},{"id":"c10-2027-03-07","tipo":"ceia","seq":10,"casa":"JD. DOS EUCALIPTOS","local":"","quem":"Newton Cesar de Oliveira","d":"2027-03-07","horas":["17:00"],"aviso":""},{"id":"c11-2027-03-07","tipo":"ceia","seq":11,"casa":"JD. GAGLIARDI","local":"","quem":"Antonio Cherubelli","d":"2027-03-07","horas":["17:00"],"aviso":""},{"id":"c12-2027-03-07","tipo":"ceia","seq":12,"casa":"JD. LAURA","local":"","quem":"Eleazar Rodrigues dos Santos","d":"2027-03-07","horas":["17:00"],"aviso":""},{"id":"c13-2027-03-07","tipo":"ceia","seq":13,"casa":"PQ. NEIDE","local":"","quem":"Claudine Guimarães","d":"2027-03-07","horas":["17:00"],"aviso":""},{"id":"c14-2027-03-14","tipo":"ceia","seq":14,"casa":"RIACHO GRANDE","local":"","quem":"Anderson Ricardo Ribeiro","d":"2027-03-14","horas":["17:00"],"aviso":""},{"id":"c15-2027-03-14","tipo":"ceia","seq":15,"casa":"PQ. REAL","local":"PQ. 7 SETEMBRO","quem":"Rodnei Rosmair Ribeiro","d":"2027-03-14","horas":["17:00"],"aviso":""},{"id":"c16-2027-03-14","tipo":"ceia","seq":16,"casa":"PQ. SELECTA","local":"","quem":"Maurílio dos Santos","d":"2027-03-14","horas":["17:00"],"aviso":""},{"id":"c17-2027-03-14","tipo":"ceia","seq":17,"casa":"VL. ESPERANÇA","local":"VL. S. PEDRO","quem":"Carlos Florindo","d":"2027-03-14","horas":["17:00"],"aviso":""},{"id":"c18-2027-03-20","tipo":"ceia","seq":18,"casa":"JORDANÓPOLIS","local":"","quem":"Marcos Pedroso Baena","d":"2027-03-20","horas":["18:00"],"aviso":""},{"id":"c18-2027-03-21","tipo":"ceia","seq":18,"casa":"JORDANÓPOLIS","local":"","quem":"Marcos Pedroso Baena","d":"2027-03-21","horas":["17:00"],"aviso":""},{"id":"c19-2027-03-21","tipo":"ceia","seq":19,"casa":"JD. DAMASCO","local":"","quem":"Laércio dos Santos","d":"2027-03-21","horas":["17:00"],"aviso":""},{"id":"c20-2027-03-21","tipo":"ceia","seq":20,"casa":"JD. TUPÃ","local":"","quem":"Levi Atanázio dos Santos","d":"2027-03-21","horas":["17:00"],"aviso":""},{"id":"c21-2027-03-21","tipo":"ceia","seq":21,"casa":"PQ. IMIGRANTES","local":"","quem":"Walter Gonçalves Galvão","d":"2027-03-21","horas":["17:00"],"aviso":""},{"id":"c22-2027-04-03","tipo":"ceia","seq":22,"casa":"NOVA SILVINA","local":"JD. SILVINA","quem":"Jacob Hessel dos Santos","d":"2027-04-03","horas":["18:00"],"aviso":""},{"id":"c23-2027-04-04","tipo":"ceia","seq":23,"casa":"BATISTINI","local":"","quem":"Newton Cesar de Oliveira","d":"2027-04-04","horas":["17:00"],"aviso":""},{"id":"c24-2027-04-04","tipo":"ceia","seq":24,"casa":"JD. ELLEN","local":"","quem":"Willian da Silva Pereira","d":"2027-04-04","horas":["17:00"],"aviso":""},{"id":"c25-2027-04-04","tipo":"ceia","seq":25,"casa":"JD. PINHEIROS","local":"","quem":"Wilson Gitti","d":"2027-04-04","horas":["17:00"],"aviso":""},{"id":"c26-2027-04-04","tipo":"ceia","seq":26,"casa":"VL. STA TEREZINHA","local":"","quem":"José Alves da Silva","d":"2027-04-04","horas":["17:00"],"aviso":""},{"id":"c27-2027-04-10","tipo":"ceia","seq":27,"casa":"VL. PAULICÉIA","local":"","quem":"Alex Melo de Oliveira","d":"2027-04-10","horas":["14:00","18:00"],"aviso":""},{"id":"c28-2027-04-10","tipo":"ceia","seq":28,"casa":"VL. JACIRA","local":"","quem":"Adalberto Chagas Marques","d":"2027-04-10","horas":["18:00"],"aviso":""},{"id":"c28-2027-04-11","tipo":"ceia","seq":28,"casa":"VL. JACIRA","local":"","quem":"Adalberto Chagas Marques","d":"2027-04-11","horas":["17:00"],"aviso":""},{"id":"c29-2027-04-11","tipo":"ceia","seq":29,"casa":"TABOÃO","local":"","quem":"Antonio Cherubelli","d":"2027-04-11","horas":["17:00"],"aviso":""},{"id":"c30-2027-04-11","tipo":"ceia","seq":30,"casa":"VL. SÃO PEDRO","local":"","quem":"Luis Antonio Exposito","d":"2027-04-11","horas":["17:00"],"aviso":""},{"id":"c31-2027-04-18","tipo":"ceia","seq":31,"casa":"JD. SANTO INÁCIO","local":"","quem":"Paulo Bueno","d":"2027-04-18","horas":["17:00"],"aviso":""},{"id":"c32-2027-04-18","tipo":"ceia","seq":32,"casa":"PQ. DOS GARÇAS","local":"","quem":"Luiz Antônio Carneiro","d":"2027-04-18","horas":["17:00"],"aviso":""},{"id":"c33-2027-04-18","tipo":"ceia","seq":33,"casa":"PQ. JANDAIA","local":"","quem":"Daniel Garcia","d":"2027-04-18","horas":["17:00"],"aviso":""},{"id":"c34-2027-04-18","tipo":"ceia","seq":34,"casa":"VL. JOANINHA","local":"","quem":"Rodnei Rosmair Ribeiro","d":"2027-04-18","horas":["17:00"],"aviso":""},{"id":"c35-2027-04-25","tipo":"ceia","seq":35,"casa":"JD. AMUHADI","local":"","quem":"Welinton Guimarães de Araújo","d":"2027-04-25","horas":["17:00"],"aviso":""},{"id":"c36-2027-04-25","tipo":"ceia","seq":36,"casa":"PQ. GALÍCIA","local":"","quem":"Claudine Guimarães","d":"2027-04-25","horas":["17:00"],"aviso":""},{"id":"c37-2027-04-25","tipo":"ceia","seq":37,"casa":"RIBEIRÃO DO SOLDADO","local":"","quem":"Adalberto Chagas Marques","d":"2027-04-25","horas":["17:00"],"aviso":""},{"id":"c38-2027-04-25","tipo":"ceia","seq":38,"casa":"VL. FLÓRIDA","local":"","quem":"Jorge Cherubelli","d":"2027-04-25","horas":["17:00"],"aviso":""},{"id":"c39-2027-05-16","tipo":"ceia","seq":39,"casa":"CURUCUTU","local":"","quem":"Laércio dos Santos","d":"2027-05-16","horas":["14:00"],"aviso":""},{"id":"c40-2027-05-16","tipo":"ceia","seq":40,"casa":"NOVA CARMINHA","local":"","quem":"Renivaldo Fernandes da Silva","d":"2027-05-16","horas":["14:00"],"aviso":""},{"id":"c41-2027-05-16","tipo":"ceia","seq":41,"casa":"JD. NAZARETH","local":"","quem":"Silvano Luiz da Silva","d":"2027-05-16","horas":["17:00"],"aviso":""},{"id":"c42-2027-05-16","tipo":"ceia","seq":42,"casa":"JD. N. SRA DE FÁTIMA","local":"","quem":"Airton Vicente de Oliveira","d":"2027-05-16","horas":["17:00"],"aviso":""},{"id":"c43-2027-05-16","tipo":"ceia","seq":43,"casa":"PQ. REID","local":"","quem":"Danilo Francisco da Rocha","d":"2027-05-16","horas":["17:00"],"aviso":""},{"id":"c44-2027-05-16","tipo":"ceia","seq":44,"casa":"PRAIA VERMELHA","local":"","quem":"Jonatas Farias Santos","d":"2027-05-16","horas":["17:00"],"aviso":""},{"id":"c45-2027-05-23","tipo":"ceia","seq":45,"casa":"JD. LEBLON","local":"","quem":"Claudine Guimarães","d":"2027-05-23","horas":["14:00"],"aviso":""},{"id":"c46-2027-05-23","tipo":"ceia","seq":46,"casa":"VL. N. SÃO PEDRO","local":"","quem":"Jonatas Farias Santos","d":"2027-05-23","horas":["14:00","17:00"],"aviso":""},{"id":"c47-2027-05-23","tipo":"ceia","seq":47,"casa":"CAPELINHA","local":"","quem":"Airton Vicente de Oliveira","d":"2027-05-23","horas":["17:00"],"aviso":""},{"id":"c48-2027-05-23","tipo":"ceia","seq":48,"casa":"JD. DAS ORQUÍDEAS","local":"","quem":"Levi Atanázio dos Santos","d":"2027-05-23","horas":["17:00"],"aviso":""},{"id":"c49-2027-05-23","tipo":"ceia","seq":49,"casa":"JD. SILVINA","local":"","quem":"Paulo Bueno","d":"2027-05-23","horas":["17:00"],"aviso":""},{"id":"c50-2027-05-23","tipo":"ceia","seq":50,"casa":"JD. THELMA","local":"","quem":"Jorge Cherubelli","d":"2027-05-23","horas":["17:00"],"aviso":""},{"id":"c51-2027-05-23","tipo":"ceia","seq":51,"casa":"VL. LIDIA","local":"","quem":"Wilson Gitti","d":"2027-05-23","horas":["17:00"],"aviso":""},{"id":"c52-2027-06-05","tipo":"ceia","seq":52,"casa":"JD. IVONE","local":"","quem":"Newton Cesar de Oliveira","d":"2027-06-05","horas":["18:00"],"aviso":""},{"id":"c52-2027-06-06","tipo":"ceia","seq":52,"casa":"JD. IVONE","local":"","quem":"Newton Cesar de Oliveira","d":"2027-06-06","horas":["17:00"],"aviso":""},{"id":"c53-2027-06-06","tipo":"ceia","seq":53,"casa":"VL. DA PAZ","local":"","quem":"João Batista Faria","d":"2027-06-06","horas":["15:00"],"aviso":""},{"id":"c54-2027-06-06","tipo":"ceia","seq":54,"casa":"JD. LAS PALMAS","local":"","quem":"Paulo Bueno","d":"2027-06-06","horas":["17:00"],"aviso":""},{"id":"c55-2027-06-06","tipo":"ceia","seq":55,"casa":"ROYAL PARK","local":"","quem":"Anderson Ricardo Ribeiro","d":"2027-06-06","horas":["17:00"],"aviso":""},{"id":"c56-2027-06-13","tipo":"ceia","seq":56,"casa":"JD. ABC","local":"","quem":"Silvano Luiz da Silva","d":"2027-06-13","horas":["17:00"],"aviso":""},{"id":"c57-2027-06-13","tipo":"ceia","seq":57,"casa":"JD. INAMAR","local":"","quem":"Carlos Florindo","d":"2027-06-13","horas":["17:00"],"aviso":""},{"id":"c58-2027-06-13","tipo":"ceia","seq":58,"casa":"JD. PETRONI","local":"","quem":"Wilson Gitti","d":"2027-06-13","horas":["17:00"],"aviso":""},{"id":"c59-2027-06-13","tipo":"ceia","seq":59,"casa":"PQ. SETE DE SETEMBRO","local":"","quem":"Airton Vicente de Oliveira","d":"2027-06-13","horas":["17:00"],"aviso":""},{"id":"c60-2027-06-20","tipo":"ceia","seq":60,"casa":"NÚCLEO STA CRUZ","local":"","quem":"Laércio dos Santos","d":"2027-06-20","horas":["17:00"],"aviso":""},{"id":"c61-2027-06-20","tipo":"ceia","seq":61,"casa":"PQ. ALVARENGA","local":"","quem":"Renivaldo Fernandes da Silva","d":"2027-06-20","horas":["17:00"],"aviso":""},{"id":"c62-2027-06-20","tipo":"ceia","seq":62,"casa":"PQ. LOS ANGELES","local":"","quem":"Welinton Guimarães de Araújo","d":"2027-06-20","horas":["17:00"],"aviso":""},{"id":"c63-2027-06-26","tipo":"ceia","seq":63,"casa":"PQ. RIO GRANDE","local":"","quem":"Willian da Silva Pereira","d":"2027-06-26","horas":["18:00"],"aviso":""},{"id":"c64-2027-06-27","tipo":"ceia","seq":64,"casa":"ALTO DA BELA VISTA","local":"","quem":"Walter Gonçalves Galvão","d":"2027-06-27","horas":["14:00"],"aviso":""},{"id":"c65-2027-06-27","tipo":"ceia","seq":65,"casa":"ALTO DA SERRA","local":"","quem":"Eleazar Rodrigues dos Santos","d":"2027-06-27","horas":["14:00"],"aviso":""},{"id":"c66-2027-06-27","tipo":"ceia","seq":66,"casa":"NOVA TATETOS","local":"","quem":"João Batista Faria","d":"2027-06-27","horas":["14:00"],"aviso":""},{"id":"c67-2027-06-27","tipo":"ceia","seq":67,"casa":"JD. DA REPRESA","local":"","quem":"José Alves da Silva","d":"2027-06-27","horas":["17:00"],"aviso":""},{"id":"c68-2027-07-04","tipo":"ceia","seq":68,"casa":"ELDORADO","local":"","quem":"Claudine Guimarães","d":"2027-07-04","horas":["17:00"],"aviso":""},{"id":"c69-2027-07-04","tipo":"ceia","seq":69,"casa":"JD. JUSSARA","local":"","quem":"Maurílio dos Santos","d":"2027-07-04","horas":["17:00"],"aviso":""},{"id":"c70-2027-07-04","tipo":"ceia","seq":70,"casa":"NOVA DIADEMA","local":"","quem":"Jorge Cherubelli","d":"2027-07-04","horas":["17:00"],"aviso":""},{"id":"c71-2027-07-10","tipo":"ceia","seq":71,"casa":"VARGINHA","local":"","quem":"Daniel Garcia","d":"2027-07-10","horas":["18:00"],"aviso":""},{"id":"c72-2027-07-11","tipo":"ceia","seq":72,"casa":"TAQUACETUBA","local":"","quem":"Jacob Hessel dos Santos","d":"2027-07-11","horas":["14:00"],"aviso":""},{"id":"c73-2027-07-11","tipo":"ceia","seq":73,"casa":"JD. DAS OLIVEIRAS","local":"","quem":"Walter Gonçalves Galvão","d":"2027-07-11","horas":["14:00","17:00"],"aviso":""},{"id":"c74-2027-07-11","tipo":"ceia","seq":74,"casa":"AREIÃO","local":"","quem":"Levi Atanázio dos Santos","d":"2027-07-11","horas":["17:00"],"aviso":""},{"id":"c75-2027-07-11","tipo":"ceia","seq":75,"casa":"JD. BOA VISTA","local":"","quem":"Maurílio dos Santos","d":"2027-07-11","horas":["17:00"],"aviso":""},{"id":"c76-2027-07-18","tipo":"ceia","seq":76,"casa":"AGUA LIMPA","local":"","quem":"Rodnei Rosmair Ribeiro","d":"2027-07-18","horas":["17:00"],"aviso":""},{"id":"c77-2027-07-18","tipo":"ceia","seq":77,"casa":"JD. PADRE ANCHIETA","local":"","quem":"Newton Cesar de Oliveira","d":"2027-07-18","horas":["17:00"],"aviso":""},{"id":"c78-2027-07-18","tipo":"ceia","seq":78,"casa":"JD. RUYCE","local":"","quem":"Welinton Guimarães de Araújo","d":"2027-07-18","horas":["17:00"],"aviso":""},{"id":"c79-2027-07-18","tipo":"ceia","seq":79,"casa":"VERMELHÃO","local":"","quem":"Anderson Ricardo Ribeiro","d":"2027-07-18","horas":["17:00"],"aviso":""},{"id":"c80-2027-07-25","tipo":"ceia","seq":80,"casa":"NOVA BAETA","local":"","quem":"Newton Cesar de Oliveira","d":"2027-07-25","horas":["14:00"],"aviso":""},{"id":"c81-2027-07-25","tipo":"ceia","seq":81,"casa":"PQ. IDEAL","local":"","quem":"Adalberto Chagas Marques","d":"2027-07-25","horas":["14:00"],"aviso":""},{"id":"c82-2027-07-25","tipo":"ceia","seq":82,"casa":"TATETOS","local":"","quem":"José Alves da Silva","d":"2027-07-25","horas":["17:00"],"aviso":""},{"id":"c83-2027-08-02","tipo":"ceia","seq":83,"casa":"PQ. ESTORIL","local":"","quem":"Adalberto Chagas Marques","d":"2027-08-02","horas":["14:00"],"aviso":"A lista indica Dom, mas essa data cai em segunda-feira. Confirmar com a administração."},{"id":"g1-2027-09-07","tipo":"geral","seq":1,"casa":"PIRAPORINHA","local":"","quem":"Walter Gonçalves Galvão","d":"2027-09-07","horas":["14:00"],"aviso":""},{"id":"g2-2027-12-12","tipo":"geral","seq":2,"casa":"RIO ACIMA","local":"","quem":"Levi Atanázio dos Santos","d":"2027-12-12","horas":["17:00"],"aviso":""},{"id":"g3-2027-12-19","tipo":"geral","seq":3,"casa":"S.B. DO CAMPO","local":"","quem":"Airton Vicente de Oliveira","d":"2027-12-19","horas":["17:00"],"aviso":""},{"id":"g4-2027-12-19","tipo":"geral","seq":4,"casa":"JD. TRANSILVÂNIA","local":"","quem":"Silvano Luiz da Silva","d":"2027-12-19","horas":["17:00"],"aviso":""},{"id":"g5-2027-12-26","tipo":"geral","seq":5,"casa":"PIRAPORINHA","local":"","quem":"Wilson Gitti","d":"2027-12-26","horas":["14:00"],"aviso":""}]};
+/* ===== FIM DOS DADOS ===== */
+
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const MES_AB=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const DIAS=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const DIAS_AB=["dom","seg","ter","qua","qui","sex","sáb"];
+const DURACAO_MIN=150;
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const agora=()=>window.__AGORA?new Date(window.__AGORA):new Date();
+
+let quem="", filtro="todos";
+try{quem=localStorage.getItem("sc2027_quem")||""}catch(e){}
+
+const ev=DADOS.eventos.map(e=>{
+  const [y,m,d]=e.d.split("-").map(Number);
+  const ini=new Date(y,m-1,d,...e.horas[0].split(":").map(Number));
+  const fim=new Date(new Date(y,m-1,d,...e.horas[e.horas.length-1].split(":").map(Number)).getTime()+DURACAO_MIN*60000);
+  return {...e,y,m,dd:d,ini,fim,dia:new Date(y,m-1,d).getDay()};
+}).sort((a,b)=>a.ini-b.ini||a.casa.localeCompare(b.casa));
+
+const pessoas=[...new Set(ev.map(e=>e.quem))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+
+const fmtH=h=>h.replace(":","h");
+const fmtHoras=e=>e.horas.map(fmtH).join(" e ");
+const diaIni=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const diffDias=(e,now)=>Math.round((diaIni(e.ini)-diaIni(now))/86400000);
+function semanaAtual(now){ // segunda a domingo
+  const di=diaIni(now); const off=(di.getDay()+6)%7;
+  const ini=new Date(di); ini.setDate(di.getDate()-off);
+  const fim=new Date(ini); fim.setDate(ini.getDate()+6);
+  return [ini,fim];
+}
+function situacao(e,now){
+  if(now>e.fim) return {k:"done",txt:"Realizado"};
+  const n=diffDias(e,now);
+  if(n<=0) return {k:"today",txt:"Hoje"};
+  if(n===1) return {k:"week",txt:"Amanhã",sem:true};
+  const [si,sf]=semanaAtual(now);
+  if(diaIni(e.ini)<=sf) return {k:"week",txt:"Esta semana · em "+n+" dias",sem:true};
+  return {k:"future",txt:n<=14?"Em "+n+" dias":(n<60?"Em "+Math.round(n/7)+" semanas":"Em "+Math.round(n/30)+" meses")};
+}
+const dataExt=e=>`${DIAS[e.dia]}, ${e.dd} de ${MESES[e.m-1]}`;
+
+function linkAgenda(e){
+  const p=n=>String(n).padStart(2,"0");
+  const f=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const ini=e.ini, fim=new Date(ini.getTime()+120*60000);
+  const tit=(e.tipo==="geral"?"Santa Ceia Geral":"Santa Ceia")+" · "+e.casa;
+  const loc=e.casa+(e.local?" (local: "+e.local+")":"");
+  const det="Você atenderá a Santa Ceia."+(e.horas.length>1?" Horários: "+e.horas.map(fmtH).join(", ")+".":"");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(tit)+"&dates="+f(ini)+"/"+f(fim)+"&details="+encodeURIComponent(det)+"&location="+encodeURIComponent(loc)+"&ctz=America%2FSao_Paulo";
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function card(e,now,opts={}){
+  const s=situacao(e,now);
+  const mine=opts.mine?" mine":"";
+  return `<article class="card s-${s.k}${mine}">
+    <div class="date" aria-hidden="true"><span class="dn">${e.dd}</span><span class="mn">${MES_AB[e.m-1]}</span><span class="wd">${DIAS_AB[e.dia]}</span></div>
+    <div class="info">
+      <span class="hora">${esc(dataExt(e))} · ${esc(fmtHoras(e))}</span>
+      <span class="casa">${esc(e.casa)}</span>
+      ${e.local?`<span class="sub">Local: ${esc(e.local)}</span>`:""}
+      ${opts.showQuem?`<span class="sub who">Atenderá: <b>${esc(e.quem)}</b></span>`:""}
+      <div class="tags">
+        <span class="tag st">${esc(s.txt)}</span>
+        ${e.tipo==="geral"?'<span class="tag geral">Santa Ceia Geral</span>':""}
+        ${e.aviso?'<span class="tag aviso">Data a confirmar</span>':""}
+      </div>
+      ${e.aviso?`<span class="aviso-txt">${esc(e.aviso)}</span>`:""}
+      ${opts.cal&&s.k!=="done"?`<a class="cal" href="${linkAgenda(e)}" target="_blank" rel="noopener">Adicionar ao Google Agenda</a>`:""}
+    </div>
+  </article>`;
+}
+
+function agrupar(lista,now,optsFn){
+  let out="",mesAtual="";
+  lista.forEach(e=>{
+    const chave=e.y+"-"+e.m;
+    if(chave!==mesAtual){ if(mesAtual) out+="</div>"; out+=`<h3 class="month">${MESES[e.m-1]} de ${e.y}</h3><div class="list">`; mesAtual=chave; }
+    out+=card(e,now,optsFn(e));
+  });
+  return out+(mesAtual?"</div>":"");
+}
+
+function renderBanner(meus,now){
+  const el=$("banner");
+  if(!quem){ el.innerHTML=`<div class="banner"><span class="kicker">Bem-vindo</span><h2>Escolha seu nome acima para ver seus atendimentos.</h2></div>`; return; }
+  if(!meus.length){ el.innerHTML=`<div class="banner b-done"><span class="kicker">Sem atendimentos</span><h2>Não encontramos atendimentos para ${esc(quem)} nesta lista.</h2></div>`; return; }
+  const pend=meus.filter(e=>now<=e.fim);
+  if(!pend.length){ el.innerHTML=`<div class="banner b-done"><span class="kicker">Tudo em dia</span><h2>Você concluiu todos os seus atendimentos desta lista. Deus abençoe.</h2></div>`; return; }
+  const hoje=pend.filter(e=>diffDias(e,now)<=0);
+  const sem=pend.filter(e=>situacao(e,now).sem);
+  const li=e=>`<li><b>${esc(e.casa)}</b>${e.local?" (local: "+esc(e.local)+")":""} · ${esc(dataExt(e))} às ${esc(fmtHoras(e))}</li>`;
+  if(hoje.length){
+    el.innerHTML=`<div class="banner b-today"><span class="kicker">Hoje</span><h2>Hoje você tem atendimento.</h2><ul>${hoje.map(li).join("")}</ul></div>`;
+  }else if(sem.length){
+    el.innerHTML=`<div class="banner b-week"><span class="kicker">Lembrete da semana</span><h2>Esta semana você tem ${sem.length===1?"1 atendimento":sem.length+" atendimentos"}.</h2><ul>${sem.map(li).join("")}</ul></div>`;
+  }else{
+    const p=pend[0], n=diffDias(p,now);
+    el.innerHTML=`<div class="banner b-future"><span class="kicker">Próximo atendimento</span><h2>Nada nesta semana. Seu próximo atendimento é em ${n===1?"1 dia":n+" dias"}.</h2><ul>${li(p)}</ul></div>`;
+  }
+}
+
+function renderMinha(){
+  const now=agora();
+  const meus=quem?ev.filter(e=>e.quem===quem):[];
+  renderBanner(meus,now);
+  const feitos=meus.filter(e=>now>e.fim).length;
+  $("stats").innerHTML=quem?`<div class="stat"><b>${meus.length}</b><span>Total</span></div><div class="stat"><b>${meus.length-feitos}</b><span>A realizar</span></div><div class="stat"><b>${feitos}</b><span>Realizados</span></div>`:"";
+  $("filtro").classList.toggle("hidden",!quem);
+  let l=meus;
+  if(filtro==="prox") l=meus.filter(e=>now<=e.fim);
+  if(filtro==="feitos") l=meus.filter(e=>now>e.fim);
+  if(!quem){ $("minhaLista").innerHTML=""; return; }
+  $("minhaLista").innerHTML=l.length?agrupar(l,now,()=>({cal:true})):`<div class="empty">Nenhum atendimento neste filtro.</div>`;
+}
+
+function renderGeral(){
+  const now=agora();
+  const q=norm($("busca").value.trim()), mes=$("mes").value;
+  let l=ev.filter(e=>(!mes||e.y+"-"+e.m===mes)&&(!q||norm(e.casa+" "+e.local+" "+e.quem).includes(q)));
+  const ceias=l.filter(e=>e.tipo==="ceia"), geral=l.filter(e=>e.tipo==="geral");
+  const opt=e=>({showQuem:true,mine:quem&&e.quem===quem});
+  let h="";
+  if(ceias.length) h+=agrupar(ceias,now,opt);
+  if(geral.length) h+=`<h2 class="sec-title">Santa Ceia Geral</h2><p class="sec-note">Datas como constam na lista oficial.</p><div class="list">${geral.map(e=>card(e,now,opt(e))).join("")}</div>`;
+  $("geralLista").innerHTML=h||`<div class="empty">Nada encontrado para essa busca.</div>`;
+}
+
+function iniciar(){
+  $("adm").textContent=DADOS.meta.adm;
+  $("titulo").textContent=DADOS.meta.titulo;
+  document.title="Agenda da "+DADOS.meta.titulo;
+  $("rodape").textContent=`Lista ${DADOS.meta.versao}, atualizada em ${DADOS.meta.atualizado}. Se algo estiver diferente do que você recebeu, avise a administração.`;
+  const sel=$("quem");
+  sel.innerHTML=`<option value="">Selecione seu nome…</option>`+pessoas.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join("");
+  if(!pessoas.includes(quem)) quem="";
+  sel.value=quem;
+  sel.addEventListener("change",()=>{
+    quem=sel.value; try{localStorage.setItem("sc2027_quem",quem)}catch(e){}
+    renderMinha(); renderGeral();
+  });
+  const meses=[...new Map(ev.map(e=>[e.y+"-"+e.m,e])).values()];
+  $("mes").innerHTML=`<option value="">Todos os meses</option>`+meses.map(e=>`<option value="${e.y}-${e.m}">${MESES[e.m-1]} de ${e.y}</option>`).join("");
+  $("busca").addEventListener("input",renderGeral);
+  $("mes").addEventListener("change",renderGeral);
+  document.querySelectorAll("#filtro .chip").forEach(b=>b.addEventListener("click",()=>{
+    filtro=b.dataset.f;
+    document.querySelectorAll("#filtro .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+    renderMinha();
+  }));
+  const abas={min:["tab-min","p-min"],ger:["tab-ger","p-ger"]};
+  Object.entries(abas).forEach(([k,[t,p]])=>$(t).addEventListener("click",()=>{
+    Object.values(abas).forEach(([t2,p2])=>{
+      const on=t2===t; $(t2).setAttribute("aria-selected",String(on)); $(p2).classList.toggle("hidden",!on);
+    });
+    window.scrollTo(0,0);
+  }));
+  renderMinha(); renderGeral();
+  setInterval(()=>{renderMinha();renderGeral()},10*60*1000); // atualiza cores se a página ficar aberta
+}
+iniciar();
+</script>
+</body>
+</html>
